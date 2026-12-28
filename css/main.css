@@ -1,0 +1,1084 @@
+/* css/main.css —— 底座样式
+   只有顶栏、三模式、页面壳；业务界面（题库列表、复习卡面）等做到时再加。
+   配色变量集中在 :root，方便后面统一改。 */
+
+:root {
+  --bg: #f7f7f5;
+  --panel: #ffffff;
+  --line: #e3e3df;
+  --text: #22221f;
+  --textDim: #6f6f68;
+  --accent: #3d6b5a;
+  --danger: #a43b32;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.6 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+}
+
+/* 顶栏：左标题、中模式按钮、右库状态 */
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 48px;
+  padding: 0 16px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--textDim);
+}
+
+.modeBar {
+  display: flex;
+  gap: 4px;
+}
+
+/* 模式按钮：未选中透明，选中描边加底色 */
+.modeBar button {
+  padding: 5px 14px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--textDim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.modeBar button:hover {
+  background: #f0f0ec;
+}
+
+.modeBar button.isActive {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #eef4f1;
+}
+
+/* 库状态：正常灰字，出错红字 */
+.dbStatus {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--textDim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dbStatus.isError {
+  color: var(--danger);
+}
+
+/* 页面壳：内容居中，占满剩余高度 */
+.pageWrap {
+  padding: 24px 16px;
+}
+
+.page {
+  max-width: 920px;
+  margin: 0 auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  min-height: calc(100vh - 120px);
+}
+
+.page h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.pageHint {
+  margin: 0;
+  color: var(--textDim);
+  font-size: 13px;
+}
+
+/* 页面显隐统一用这个类，切换时只动 class
+   !important 是必要的：.dialogMask / .split 这类自己带 display 的选择器定义在后面，
+   同权重下会盖掉这里的 display:none，弹窗与页签就会「关不掉」。 */
+.isHidden {
+  display: none !important;
+}
+
+/* ---------- 左右分栏（知识点 / 编辑） ---------- */
+
+.split {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 0;
+  min-height: calc(100vh - 120px);
+}
+
+.treePane {
+  border-right: 1px solid var(--line);
+  padding: 10px 8px;
+  overflow: auto;
+  max-height: calc(100vh - 120px);
+}
+
+.contentPane {
+  padding: 4px 20px 20px;
+  overflow: auto;
+  max-height: calc(100vh - 120px);
+}
+
+/* ---------- 树 ---------- */
+
+.treeToolbar {
+  display: flex;
+  gap: 6px;
+  padding: 4px 4px 8px;
+}
+
+.treeToolbar button {
+  flex: 1;
+  padding: 5px 0;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.treeToolbar button:hover {
+  background: #f0f0ec;
+}
+
+.treeWhere {
+  margin: 0 4px 8px;
+  font-size: 12px;
+  color: var(--textDim);
+}
+
+.treeEmpty {
+  margin: 8px;
+  font-size: 13px;
+  color: var(--textDim);
+}
+
+.treeRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  cursor: default;
+  font-size: 14px;
+}
+
+.treeRow:hover {
+  background: #f0f0ec;
+}
+
+.treeRow.isActive {
+  background: #eef4f1;
+  color: var(--accent);
+}
+
+.treeRow.isTarget {
+  outline: 1px dashed var(--accent);
+}
+
+.treeTwisty {
+  width: 14px;
+  flex: none;
+  color: var(--textDim);
+  cursor: pointer;
+  text-align: center;
+}
+
+.treeName {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.treeTools {
+  display: none;
+  gap: 2px;
+}
+
+.treeRow:hover .treeTools {
+  display: flex; /* 悬停才露出来，平时不挤 */
+}
+
+.treeTools button {
+  border: none;
+  background: transparent;
+  color: var(--textDim);
+  font: inherit;
+  font-size: 12px;
+  padding: 1px 3px;
+  cursor: pointer;
+}
+
+.treeTools button:hover {
+  color: var(--accent);
+}
+
+/* ---------- 阅读区 ---------- */
+
+.paneTitle {
+  margin: 8px 0 12px;
+  font-size: 18px;
+}
+
+.paneHint {
+  color: var(--textDim);
+  font-size: 13px;
+}
+
+.secBlock {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+
+.secBlock.isLeaf {
+  border-top: none;
+  padding: 8px 0 8px 12px;
+  border-left: 2px solid var(--line);
+  margin: 4px 0;
+}
+
+.secBlock.isLeaf:hover {
+  border-left-color: var(--accent);
+  background: #fafaf7;
+}
+
+.secHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.secHead h3,
+.secHead h4 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.secMark {
+  font-size: 11px;
+  color: var(--textDim);
+  font-family: Consolas, monospace;
+}
+
+.secFold {
+  padding: 2px 8px;
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--textDim);
+  cursor: pointer;
+}
+
+.secBadge {
+  font-size: 11px;
+  color: var(--textDim);
+}
+
+.secGo {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--accent);
+  opacity: 0.7;
+}
+
+.secBody {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.secBody p {
+  margin: 0 0 8px;
+}
+
+.secBody ul {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+
+.backBtn {
+  margin: 8px 0;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--textDim);
+  cursor: pointer;
+}
+
+.backBtn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.soloHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.soloHead h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+/* ---------- 编辑器 ---------- */
+
+.editBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+
+.editBar button {
+  padding: 5px 14px;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.editBar button.isPrimary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.editBar button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.editStatus {
+  font-size: 12px;
+  color: var(--textDim);
+}
+
+.editLabel {
+  margin: 10px 0 4px;
+  font-size: 12px;
+  color: var(--textDim);
+}
+
+.editSource {
+  width: 100%;
+  min-height: 220px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: 13px/1.7 Consolas, "Microsoft YaHei", monospace;
+  resize: vertical;
+}
+
+.editPreview {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fcfcfa;
+  padding: 10px 14px;
+  min-height: 120px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.editPreview h2 {
+  font-size: 17px;
+}
+
+.editPreview h3 {
+  font-size: 15px;
+}
+
+/* ---------- 弹层 ---------- */
+
+.dialogMask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+
+.dialogBox {
+  width: 380px;
+  max-height: 80vh;
+  overflow: auto;
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+.dialogTitle {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.dialogText {
+  margin: 0;
+  font-size: 13px;
+  color: var(--textDim);
+  line-height: 1.7;
+}
+
+.dialogInput {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.dialogList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 300px;
+  overflow: auto;
+}
+
+.dialogList button {
+  text-align: left;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dialogList button:hover {
+  background: #f0f0ec;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.dialogActions button {
+  padding: 5px 14px;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.dialogActions button.isPrimary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ---------- 题卡列表 ---------- */
+
+.quizWrap {
+  min-height: calc(100vh - 160px);
+}
+
+.listBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.listSearch {
+  flex: 1;
+  min-width: 180px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.listSelect {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  font: inherit;
+  max-width: 240px;
+}
+
+.listBar button.isPrimary {
+  padding: 6px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.listCount {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--textDim);
+}
+
+.cardList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cardRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cardRow:hover {
+  border-color: var(--accent);
+}
+
+.typeBadge {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: #eef4f1;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.cardStem {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cardMeta {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--textDim);
+}
+
+/* ---------- 题卡表单 ---------- */
+
+.cardForm {
+  display: flex;
+  flex-direction: column;
+}
+
+.typeSel {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  font: inherit;
+}
+
+.stemArea {
+  width: 100%;
+  min-height: 70px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+.answerBox {
+  margin: 6px 0;
+}
+
+.optionRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.optionText {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.optionDel {
+  border: none;
+  background: transparent;
+  color: var(--textDim);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.optionDel:hover {
+  color: var(--danger);
+}
+
+.optionAdd {
+  margin-top: 4px;
+  padding: 4px 10px;
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--textDim);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.backTools {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.backTools button {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ---------- md 占位渲染 ---------- */
+
+.mdImg {
+  display: block;
+  max-width: 100%;
+  margin: 6px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.mdRef {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #eef4f1;
+  color: var(--accent);
+  font-size: 0.95em;
+}
+
+.mdRef.isGone {
+  background: #f7ecea;
+  color: var(--danger);
+  text-decoration: line-through;
+}
+
+.mdMissing {
+  color: var(--danger);
+  font-size: 0.9em;
+}
+
+/* ---------- 段落引用列表 ---------- */
+
+.refBox {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.refBox summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.refBox ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.refBox li {
+  margin: 2px 0;
+}
+
+.refBox button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.refBox button:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.refNone {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--textDim);
+}
+
+/* ---------- [[ 段落选择浮层 ---------- */
+
+.refPicker {
+  position: fixed;
+  z-index: 60;
+  width: 360px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.refSearch {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.refList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  margin-top: 6px;
+  overflow: auto;
+}
+
+.refRow {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 5px 6px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.refRow.isActive,
+.refRow:hover {
+  background: #eef4f1;
+}
+
+.refDoc {
+  color: var(--textDim);
+  font-size: 12px;
+}
+
+.refTitle {
+  color: var(--text);
+}
+
+.refHint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--textDim);
+  text-align: right;
+}
+
+.refEmpty {
+  margin: 6px;
+  font-size: 12px;
+  color: var(--textDim);
+}
+
+/* ---------- 刷题 / 背知识点 ---------- */
+
+.studyWrap,
+.quizWrap {
+  min-height: calc(100vh - 160px);
+}
+
+.quizTop {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.quizTopText {
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.quizTopSub {
+  font-size: 12px;
+  color: var(--textDim);
+}
+
+.quizCard,
+.studyCard {
+  max-width: 720px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+.quizStem {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.quizOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quizOption {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quizOption:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.quizOption.isPicked {
+  border-color: var(--accent);
+  background: #eef4f1;
+}
+
+.quizOption.isRight {
+  border-color: #4f8a6a;
+  background: #edf6f0;
+}
+
+.quizOption.isWrong {
+  border-color: var(--danger);
+  background: #f9eeec;
+}
+
+.optLetter {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f0f0ec;
+  color: var(--textDim);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.quizShort {
+  width: 100%;
+  min-height: 90px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+.quizShortRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.quizShortRow button,
+.studyCard > button,
+.gradeRow button {
+  padding: 6px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  font: inherit;
+  cursor: pointer;
+}
+
+.quizShortRow button.isPicked,
+.gradeRow button {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.quizRef {
+  flex: 1 1 240px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fafaf7;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.refLabel {
+  margin-right: 8px;
+  font-size: 12px;
+  color: var(--textDim);
+}
+
+.quizFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.quizFooter button,
+.studyCard > button.isPrimary,
+.quizShortRow button.isPrimary {
+  padding: 6px 20px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.quizFooter button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.verdict {
+  margin-right: auto;
+  font-size: 14px;
+}
+
+.verdict.isRight {
+  color: #2f6b4a;
+}
+
+.verdict.isWrong {
+  color: var(--danger);
+}
+
+/* 判完后跟在旁边的一行「下次复习」 */
+.reviewNext {
+  font-size: 12px;
+  color: var(--textDim);
+}
+
+/* 编辑页顶部的导入导出条 */
+.backupBar {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.quizBack {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.backTitle {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--textDim);
+}
+
+.quizEmpty {
+  max-width: 720px;
+  padding: 40px 22px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.studyTitle {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+.gradeRow {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+/* ---------- 编辑页页签 ---------- */
+
+.subTabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.subTabs button {
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--textDim);
+  font: inherit;
+  cursor: pointer;
+}
+
+.subTabs button.isActive {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #eef4f1;
+}
+
+.cardPane {
+  min-height: calc(100vh - 200px);
+}

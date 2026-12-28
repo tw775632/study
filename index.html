@@ -1,46 +1,48 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <title>天黑后的房间</title>
-  <style>
-    body {
-      height: 100vh;
-      margin: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      animation:fadeToBlack 10s forwards;
-    }
-    
-    button {
-      padding: 12px 24px;
-      border-radius: 10px;
-      font-size: 16px;
-      cursor: pointer;
-    }
-    
-     @keyframes fadeToBlack {
-      from {
-        background-color:skyblue;
-      }
-      to {
-        background-color:black;
-      }
-     }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>刷题 · 背知识点</title>
+  <link rel="stylesheet" href="css/main.css">
 </head>
 <body>
-  <button id="myButton">时光流逝</button>
+  <!-- 顶栏：三个模式 + 库状态 -->
+  <header class="topBar">
+    <span class="brand">study</span>
+    <nav class="modeBar">
+      <button type="button" data-mode="quiz">刷题</button>
+      <button type="button" data-mode="study">背知识点</button>
+      <button type="button" data-mode="edit">编辑</button>
+    </nav>
+    <span id="dbStatus" class="dbStatus">库未就绪</span>
+  </header>
 
-  <script>
-    const btn = document.getElementById('myButton');
-    let isBlack = false;
+  <main class="pageWrap">
+    <!-- 刷题：本轮是题卡列表与管理，大混池复习留到复习轮 -->
+    <section id="quizPage" class="page">
+      <div id="quizContent" class="quizWrap"></div>
+    </section>
 
-    btn.addEventListener('click', function () {
-      isBlack = !isBlack;
-      document.body.style.backgroundColor = isBlack ? 'black' : 'skyblue';
-    });
-  </script>
+    <!-- 背知识点：只背到期段落（标题 → 显示 → 四档） -->
+    <section id="studyPage" class="page isHidden">
+      <div id="studyContent" class="studyWrap"></div>
+    </section>
+
+    <!-- 编辑：两个页签（知识点文档 / 题卡） -->
+    <section id="editPage" class="page isHidden">
+      <div class="subTabs">
+        <button type="button" data-edit-tab="topic">知识点文档</button>
+        <button type="button" data-edit-tab="card">题卡</button>
+      </div>
+      <div id="editTopicPane" class="split">
+        <aside id="editTree" class="treePane"></aside>
+        <div id="editContent" class="contentPane"></div>
+      </div>
+      <div id="editCardPane" class="cardPane isHidden"></div>
+    </section>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
